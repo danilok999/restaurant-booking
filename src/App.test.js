@@ -2,12 +2,30 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import App from './App';
 
-test('можно выбрать столик, подтвердить и отменить бронирование', () => {
+function registerGuest() {
+  fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Анна' } });
+  fireEvent.change(screen.getByLabelText('Номер телефона'), { target: { value: '+79001234567' } });
+  fireEvent.change(screen.getByLabelText('Электронная почта'), {
+    target: { value: 'anna@example.com' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Продолжить к бронированию' }));
+}
+
+test('регистрация открывает зал из 18 столиков', () => {
   render(<App />);
+
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  registerGuest();
+  expect(screen.getByText('Здравствуйте, Анна!')).toBeInTheDocument();
 
   const tables = screen.getAllByRole('checkbox');
   expect(tables).toHaveLength(18);
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
+});
+
+test('можно выбрать столик и количество гостей, подтвердить и отменить бронирование', () => {
+  render(<App />);
+  registerGuest();
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Столик 7' }));
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeEnabled();
@@ -15,8 +33,15 @@ test('можно выбрать столик, подтвердить и отме
   expect(screen.getByRole('checkbox', { name: 'Столик 7' })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Столик 12' })).toBeChecked();
 
+  fireEvent.change(screen.getByLabelText('Количество гостей'), { target: { value: '11' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('свяжитесь с администрацией');
+  expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
+
+  fireEvent.change(screen.getByLabelText('Количество гостей'), { target: { value: '4' } });
+  expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: 'Забронировать столик' }));
   expect(screen.getByRole('status')).toHaveTextContent('Вы забронировали столик №12!');
+  expect(screen.getAllByText(/4 гостя/)).toHaveLength(2);
   expect(screen.getByText('Бронирование подтверждено')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Отменить бронирование' })).toBeInTheDocument();
 
@@ -30,7 +55,7 @@ test('можно выбрать столик, подтвердить и отме
 test('заказ в интерфейсе отсутствует', () => {
   render(<App />);
 
-  expect(screen.queryByText('Мой заказ')).not.toBeInTheDocument();
+  expect(screen.queryByText('Заказ')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Оформить заказ' })).not.toBeInTheDocument();
 });
 

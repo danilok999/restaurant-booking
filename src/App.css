@@ -116,6 +116,11 @@
   margin: 0 auto;
 }
 
+.registration-card {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
 .card-heading {
   display: flex;
   align-items: center;
@@ -280,13 +285,72 @@
   margin: 0 0 16px;
 }
 
+.registration-form {
+  display: grid;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.registration-form label,
+.guest-count {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.registration-form input,
+.guest-count input {
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text);
+  background: var(--page-background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.registration-form input {
+  width: 100%;
+  margin-bottom: 9px;
+}
+
+.registration-form input:focus-visible,
+.guest-count input:focus-visible {
+  outline: 3px solid var(--outline);
+  outline-offset: 2px;
+}
+
+.guest-greeting {
+  max-width: 720px;
+  margin: 0 auto 14px;
+  color: var(--muted);
+}
+
+.guest-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+}
+
+.guest-count input {
+  width: 96px;
+}
+
+.form-error {
+  margin: -6px 0 16px;
+  color: #bd493d;
+  font-size: 13px;
+}
+
 .button {
   width: 100%;
   min-height: 48px;
   padding: 12px 18px;
   color: var(--button-text);
-  background: #52673c;
-  border: 1px solid #52673c;
+  background: var(--accent);
+  border: 1px solid var(--accent);
   border-radius: 9px;
   cursor: pointer;
   font-size: 14px;
@@ -349,6 +413,10 @@
 
   .card {
     padding: 23px;
+  }
+
+  .guest-count input {
+    width: 84px;
   }
 
   .header-top {
