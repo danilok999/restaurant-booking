@@ -49,24 +49,28 @@ const menuGroups = [
   },
 ];
 const menuItems = menuGroups.flatMap((group) => group.items);
+const restaurantTabs = [
+  ['booking', 'Бронирование'],
+  ['menu', 'Меню'],
+  ['payment', 'Оплата'],
+];
+const currencies = [
+  ['RUB', 'Российские рубли (₽)'],
+  ['CNY', 'Китайские юани (¥)'],
+];
+const paymentMethods = [
+  ['card', 'Банковская карта'],
+  ['cash', 'Наличные в ресторане'],
+];
 
 function getGuestLabel(count) {
   const number = Number(count);
   const lastTwoDigits = number % 100;
+  const lastDigit = number % 10;
 
-  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-    return 'гостей';
-  }
-
-  if (number % 10 === 1) {
-    return 'гость';
-  }
-
-  if (number % 10 >= 2 && number % 10 <= 4) {
-    return 'гостя';
-  }
-
-  return 'гостей';
+  if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return 'гостей';
+  if (lastDigit === 1) return 'гость';
+  return lastDigit >= 2 && lastDigit <= 4 ? 'гостя' : 'гостей';
 }
 
 function App() {
@@ -94,6 +98,7 @@ function App() {
   );
   const selectedDishes = menuItems.filter((item) => selectedMenuItems.includes(item.id));
   const menuTotal = selectedDishes.reduce((total, item) => total + item.price, 0);
+  const bookingDetails = `Сегодня, ${reservationTime} · ${guestCount} ${getGuestLabel(guestCount)}`;
 
   useEffect(() => {
     let refreshTimer;
@@ -185,17 +190,13 @@ function App() {
     <div className="app">
       <main className="page">
         <header className="page-header">
-          <div className="header-top">
-            <div>
-              <p className="eyebrow">金龙餐厅 · Китайская кухня</p>
-              <h1>{guestInfo ? 'Забронируйте столик' : 'Регистрация'}</h1>
-              <p>
-                {guestInfo
-                  ? 'Выберите столик в зале и подтвердите бронирование.'
-                  : 'Укажите свои данные, чтобы перейти к бронированию.'}
-              </p>
-            </div>
-          </div>
+          <p className="eyebrow">金龙餐厅 · Китайская кухня</p>
+          <h1>{guestInfo ? 'Забронируйте столик' : 'Регистрация'}</h1>
+          <p>
+            {guestInfo
+              ? 'Выберите столик в зале и подтвердите бронирование.'
+              : 'Укажите свои данные, чтобы перейти к бронированию.'}
+          </p>
         </header>
 
         <div className="exchange-rate-notice" aria-live="polite">
@@ -272,39 +273,20 @@ function App() {
             <>
               <p className="guest-greeting">Здравствуйте, {guestInfo.name}!</p>
               <nav className="tab-bar" role="tablist" aria-label="Разделы ресторана">
-                <button
-                  className={`tab-button${activeTab === 'booking' ? ' active' : ''}`}
-                  id="booking-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'booking'}
-                  aria-controls="booking-panel"
-                  onClick={() => setActiveTab('booking')}
-                >
-                  Бронирование
-                </button>
-                <button
-                  className={`tab-button${activeTab === 'menu' ? ' active' : ''}`}
-                  id="menu-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'menu'}
-                  aria-controls="menu-panel"
-                  onClick={() => setActiveTab('menu')}
-                >
-                  Меню
-                </button>
-                <button
-                  className={`tab-button${activeTab === 'payment' ? ' active' : ''}`}
-                  id="payment-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'payment'}
-                  aria-controls="payment-panel"
-                  onClick={() => setActiveTab('payment')}
-                >
-                  Оплата
-                </button>
+                {restaurantTabs.map(([id, label]) => (
+                  <button
+                    className={`tab-button${activeTab === id ? ' active' : ''}`}
+                    id={`${id}-tab`}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === id}
+                    aria-controls={`${id}-panel`}
+                    key={id}
+                    onClick={() => setActiveTab(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </nav>
 
               {activeTab === 'booking' && (
@@ -315,9 +297,7 @@ function App() {
                 </div>
                 <h2>金龙餐厅</h2>
                 <p className="restaurant-subtitle">Китайский ресторан «Золотой дракон»</p>
-                <p className="details">
-                  Сегодня, {reservationTime} <span>·</span> {guestCount} {getGuestLabel(guestCount)}
-                </p>
+                <p className="details">{bookingDetails}</p>
                 <p className="price"><strong>{formatMoney(45)}</strong> средний чек</p>
 
                 {isBooked ? (
@@ -329,9 +309,7 @@ function App() {
                     <p className="success-message" role="status">
                       Вы забронировали столик №{selectedTable}!
                     </p>
-                    <p className="details">
-                      Сегодня, {reservationTime} <span>·</span> {guestCount} {getGuestLabel(guestCount)}
-                    </p>
+                    <p className="details">{bookingDetails}</p>
                     <div className="state-actions">
                       <span className="tag">Столик №{selectedTable}</span>
                       <button className="button button-secondary" onClick={cancelBooking}>
@@ -475,32 +453,22 @@ function App() {
                   <div className="currency-selection">
                     <p className="hint">Валюта оплаты</p>
                     <div className="payment-methods" role="group" aria-label="Валюта оплаты">
-                      <button
-                        className={`payment-method${currency === 'RUB' ? ' selected' : ''}`}
-                        type="button"
-                        aria-pressed={currency === 'RUB'}
-                        disabled={!exchangeRates}
-                        onClick={() => {
-                          setCurrency('RUB');
-                          setPaymentConfirmed(false);
-                        }}
-                      >
-                        <span>Российские рубли (₽)</span>
-                        <small>1 € = {formatMoney(1, 'RUB')}</small>
-                      </button>
-                      <button
-                        className={`payment-method${currency === 'CNY' ? ' selected' : ''}`}
-                        type="button"
-                        aria-pressed={currency === 'CNY'}
-                        disabled={!exchangeRates}
-                        onClick={() => {
-                          setCurrency('CNY');
-                          setPaymentConfirmed(false);
-                        }}
-                      >
-                        <span>Китайские юани (¥)</span>
-                        <small>1 € = {formatMoney(1, 'CNY')}</small>
-                      </button>
+                      {currencies.map(([code, label]) => (
+                        <button
+                          className={`payment-method${currency === code ? ' selected' : ''}`}
+                          type="button"
+                          aria-pressed={currency === code}
+                          disabled={!exchangeRates}
+                          key={code}
+                          onClick={() => {
+                            setCurrency(code);
+                            setPaymentConfirmed(false);
+                          }}
+                        >
+                          <span>{label}</span>
+                          <small>1 € = {formatMoney(1, code)}</small>
+                        </button>
+                      ))}
                     </div>
                     <p className="hint currency-update">
                       Курсы берутся у ExchangeRate-API и автоматически обновляются раз в сутки.
@@ -524,28 +492,20 @@ function App() {
                     </div>
                   </div>
                   <div className="payment-methods" role="group" aria-label="Способ оплаты">
-                    <button
-                      className={`payment-method${paymentMethod === 'card' ? ' selected' : ''}`}
-                      type="button"
-                      aria-pressed={paymentMethod === 'card'}
-                      onClick={() => {
-                        setPaymentMethod('card');
-                        setPaymentConfirmed(false);
-                      }}
-                    >
-                      Банковская карта
-                    </button>
-                    <button
-                      className={`payment-method${paymentMethod === 'cash' ? ' selected' : ''}`}
-                      type="button"
-                      aria-pressed={paymentMethod === 'cash'}
-                      onClick={() => {
-                        setPaymentMethod('cash');
-                        setPaymentConfirmed(false);
-                      }}
-                    >
-                      Наличные в ресторане
-                    </button>
+                    {paymentMethods.map(([method, label]) => (
+                      <button
+                        className={`payment-method${paymentMethod === method ? ' selected' : ''}`}
+                        type="button"
+                        aria-pressed={paymentMethod === method}
+                        key={method}
+                        onClick={() => {
+                          setPaymentMethod(method);
+                          setPaymentConfirmed(false);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                   <button
                     className="button"

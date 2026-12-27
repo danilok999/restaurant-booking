@@ -63,11 +63,7 @@
   cursor: pointer;
 }
 
-.header-top {
-  display: block;
-}
-
-.header-top > div > p:last-child {
+.page-header > p:last-child {
   margin: 14px 0 0;
   color: var(--muted);
   font-size: 16px;
