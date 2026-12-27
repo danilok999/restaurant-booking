@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import dragonFrame from './dragon-frame.svg';
 import './App.css';
 
@@ -62,6 +62,18 @@ const paymentMethods = [
   ['card', 'Банковская карта'],
   ['cash', 'Наличные в ресторане'],
 ];
+const guestFields = [
+  { name: 'name', label: 'Имя', type: 'text', autocomplete: 'name', placeholder: 'Например, Анна' },
+  { name: 'phone', label: 'Номер телефона', type: 'tel', autocomplete: 'tel', placeholder: '+7 900 123-45-67' },
+  { name: 'email', label: 'Электронная почта', type: 'email', autocomplete: 'email', placeholder: 'name@example.com' },
+];
+const tables = Array.from({ length: 18 }, (_, index) => index + 1);
+const moneyFormatter = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const exchangeRateDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'UTC',
+});
 
 function getGuestLabel(count) {
   const number = Number(count);
@@ -71,6 +83,14 @@ function getGuestLabel(count) {
   if (lastTwoDigits >= 11 && lastTwoDigits <= 14) return 'гостей';
   if (lastDigit === 1) return 'гость';
   return lastDigit >= 2 && lastDigit <= 4 ? 'гостя' : 'гостей';
+}
+
+function isValidReservationTime(time) {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if (!match) return false;
+
+  const minutes = Number(match[1]) * 60 + Number(match[2]);
+  return minutes >= 720 && minutes <= 1320 && Number(match[2]) % 30 === 0;
 }
 
 function App() {
@@ -88,14 +108,10 @@ function App() {
   const [exchangeRateError, setExchangeRateError] = useState('');
   const [isLoadingExchangeRates, setIsLoadingExchangeRates] = useState(true);
   const [exchangeRateRequest, setExchangeRateRequest] = useState(0);
-  const tables = Array.from({ length: 18 }, (_, index) => index + 1);
-  const guestCountIsValid = Number(guestCount) >= 1 && Number(guestCount) <= 10;
-  const reservationTimeIsValid = (
-    /^\d{2}:\d{2}$/.test(reservationTime)
-    && reservationTime >= '12:00'
-    && reservationTime <= '22:00'
-    && Number(reservationTime.slice(3)) % 30 === 0
-  );
+  const guestCountIsValid = Number.isInteger(Number(guestCount))
+    && Number(guestCount) >= 1
+    && Number(guestCount) <= 10;
+  const reservationTimeIsValid = isValidReservationTime(reservationTime);
   const selectedDishes = menuItems.filter((item) => selectedMenuItems.includes(item.id));
   const menuTotal = selectedDishes.reduce((total, item) => total + item.price, 0);
   const bookingDetails = `Сегодня, ${reservationTime} · ${guestCount} ${getGuestLabel(guestCount)}`;
@@ -116,9 +132,9 @@ function App() {
         const data = await response.json();
         if (
           data.result !== 'success'
-          || !Number.isFinite(data.rates?.RUB)
-          || !Number.isFinite(data.rates?.CNY)
-          || typeof data.time_last_update_utc !== 'string'
+          || !Number.isFinite(data.rates?.RUB) || data.rates.RUB <= 0
+          || !Number.isFinite(data.rates?.CNY) || data.rates.CNY <= 0
+          || !Number.isFinite(Date.parse(data.time_last_update_utc))
           || !Number.isFinite(data.time_next_update_unix)
         ) {
           throw new Error('Сервис курсов валют вернул некорректные данные.');
@@ -158,7 +174,7 @@ function App() {
 
     const symbol = targetCurrency === 'RUB' ? '₽' : '¥';
     const convertedAmount = amount * exchangeRates[targetCurrency];
-    return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(convertedAmount)} ${symbol}`;
+    return `${moneyFormatter.format(convertedAmount)} ${symbol}`;
   }
 
   function cancelBooking() {
@@ -202,11 +218,8 @@ function App() {
         <div className="exchange-rate-notice" aria-live="polite">
           {exchangeRates && (
             <p className="hint" role="status">
-              Курс обновлён {new Intl.DateTimeFormat('ru-RU', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-                timeZone: 'UTC',
-              }).format(new Date(exchangeRates.updatedAt))} UTC. Курс обновляется ежедневно.
+              Курс обновлён {exchangeRateDateFormatter.format(new Date(exchangeRates.updatedAt))} UTC.
+              Курс обновляется ежедневно.
             </p>
           )}
           {!exchangeRates && isLoadingExchangeRates && (
@@ -237,33 +250,21 @@ function App() {
               <h2>Данные гостя</h2>
               <p className="hint">Заполните форму, чтобы перейти к выбору столика.</p>
               <form className="registration-form" onSubmit={registerGuest}>
-                <label htmlFor="guest-name">Имя</label>
-                <input
-                  id="guest-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Например, Анна"
-                  required
-                />
-                <label htmlFor="guest-phone">Номер телефона</label>
-                <input
-                  id="guest-phone"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="+7 900 123-45-67"
-                  required
-                />
-                <label htmlFor="guest-email">Электронная почта</label>
-                <input
-                  id="guest-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="name@example.com"
-                  required
-                />
+                {guestFields.map(({ name, label, type, autocomplete, placeholder }) => (
+                  <Fragment key={name}>
+                    <label htmlFor={`guest-${name}`}>{label}</label>
+                    <input
+                      id={`guest-${name}`}
+                      name={name}
+                      type={type}
+                      autoComplete={autocomplete}
+                      placeholder={placeholder}
+                      minLength={name === 'name' ? 2 : undefined}
+                      pattern={name === 'name' ? '.*\\S.*' : undefined}
+                      required
+                    />
+                  </Fragment>
+                ))}
                 <button className="button" type="submit">
                   Продолжить к бронированию
                 </button>
@@ -289,8 +290,13 @@ function App() {
                 ))}
               </nav>
 
-              {activeTab === 'booking' && (
-              <article className="card restaurant-card" id="booking-panel" role="tabpanel" aria-labelledby="booking-tab">
+              <article
+                className="card restaurant-card"
+                id="booking-panel"
+                role="tabpanel"
+                aria-labelledby="booking-tab"
+                hidden={activeTab !== 'booking'}
+              >
                 <div className="card-heading">
                   <span className="card-label">БРОНИРОВАНИЕ НА СЕГОДНЯ</span>
                   <span className="tag">Ресторан</span>
@@ -374,14 +380,17 @@ function App() {
                         type="number"
                         min="1"
                         max="10"
+                        step="1"
                         value={guestCount}
                         onChange={(event) => setGuestCount(event.target.value)}
-                        aria-describedby={Number(guestCount) > 10 ? 'guest-count-error' : undefined}
+                        aria-describedby={!guestCountIsValid ? 'guest-count-error' : undefined}
                       />
                     </label>
-                    {Number(guestCount) > 10 && (
+                    {!guestCountIsValid && guestCount !== '' && (
                       <p className="form-error" id="guest-count-error" role="alert">
-                        Для бронирования более 10 гостей свяжитесь с администрацией.
+                        {Number(guestCount) > 10
+                          ? 'Для бронирования более 10 гостей свяжитесь с администрацией.'
+                          : 'Введите целое число гостей от 1 до 10.'}
                       </p>
                     )}
                     <button
@@ -394,10 +403,14 @@ function App() {
                   </div>
                 )}
               </article>
-              )}
 
-              {activeTab === 'menu' && (
-                <article className="card restaurant-card tab-panel" id="menu-panel" role="tabpanel" aria-labelledby="menu-tab">
+                <article
+                  className="card restaurant-card tab-panel"
+                  id="menu-panel"
+                  role="tabpanel"
+                  aria-labelledby="menu-tab"
+                  hidden={activeTab !== 'menu'}
+                >
                   <div className="card-heading">
                     <span className="card-label">КУХНЯ РЕСТОРАНА</span>
                     <span className="tag">{selectedDishes.length} выбрано</span>
@@ -438,10 +451,14 @@ function App() {
                     <strong>{formatMoney(menuTotal)}</strong>
                   </div>
                 </article>
-              )}
 
-              {activeTab === 'payment' && (
-                <article className="card restaurant-card tab-panel" id="payment-panel" role="tabpanel" aria-labelledby="payment-tab">
+                <article
+                  className="card restaurant-card tab-panel"
+                  id="payment-panel"
+                  role="tabpanel"
+                  aria-labelledby="payment-tab"
+                  hidden={activeTab !== 'payment'}
+                >
                   <div className="card-heading">
                     <span className="card-label">ДЕМОНСТРАЦИОННЫЙ РЕЖИМ</span>
                     <span className="tag">Без списания</span>
@@ -522,7 +539,6 @@ function App() {
                     </p>
                   )}
                 </article>
-              )}
             </>
           )}
         </section>

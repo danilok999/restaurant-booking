@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import App from './App';
 
@@ -39,9 +39,14 @@ test('регистрация открывает зал из 18 столиков'
 
   expect(document.querySelector('.dragon-frame')).toHaveAttribute('aria-hidden', 'true');
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Имя'), { target: { value: '  ' } });
+  expect(screen.getByLabelText('Имя')).toBeInvalid();
   await registerGuest();
   expect(screen.getByText('Здравствуйте, Анна!')).toBeInTheDocument();
 
+  screen.getAllByRole('tab').forEach((tab) => {
+    expect(document.getElementById(tab.getAttribute('aria-controls'))).toBeInTheDocument();
+  });
   const tables = screen.getAllByRole('checkbox');
   expect(tables).toHaveLength(18);
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
@@ -67,10 +72,16 @@ test('можно выбрать столик и количество госте�
   fireEvent.change(timeInput, { target: { value: '22:30' } });
   expect(screen.getByRole('alert')).toHaveTextContent('Выберите доступное время');
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
+  fireEvent.change(timeInput, { target: { value: '18:15' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Выберите доступное время');
   fireEvent.change(timeInput, { target: { value: '18:30' } });
 
   fireEvent.change(screen.getByLabelText('Количество гостей'), { target: { value: '11' } });
   expect(screen.getByRole('alert')).toHaveTextContent('свяжитесь с администрацией');
+  expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
+
+  fireEvent.change(screen.getByLabelText('Количество гостей'), { target: { value: '2.5' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Введите целое число гостей от 1 до 10');
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
 
   fireEvent.change(screen.getByLabelText('Количество гостей'), { target: { value: '4' } });
@@ -109,16 +120,18 @@ test('выбранные блюда показываются на вкладке
   expect(screen.getAllByRole('checkbox')).toHaveLength(20);
   fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Овощной суп-пюре' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Утка по-пекински' }));
-  expect(screen.getByText(/3\s*060 ₽/)).toBeInTheDocument();
+  const menuPanel = within(screen.getByRole('tabpanel', { name: 'Меню' }));
+  expect(menuPanel.getByText(/3\s*060 ₽/)).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Оплата' }));
-  expect(screen.getByText('Овощной суп-пюре')).toBeInTheDocument();
-  expect(screen.getByText('Утка по-пекински')).toBeInTheDocument();
+  const paymentPanel = within(screen.getByRole('tabpanel', { name: 'Оплата' }));
+  expect(paymentPanel.getByText('Овощной суп-пюре')).toBeInTheDocument();
+  expect(paymentPanel.getByText('Утка по-пекински')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Российские рубли \(₽\).*1 € = 90 ₽/ })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'Подтвердить способ оплаты' })).toBeEnabled();
 
   fireEvent.click(screen.getByRole('button', { name: /Китайские юани \(¥\)/ }));
-  expect(screen.getByText('244,8 ¥')).toBeInTheDocument();
+  expect(paymentPanel.getByText('244,8 ¥')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Наличные в ресторане' }));
   fireEvent.click(screen.getByRole('button', { name: 'Подтвердить способ оплаты' }));
   expect(screen.getByText(/Выбран способ оплаты: наличные в ресторане/)).toBeInTheDocument();
@@ -133,6 +146,23 @@ test('ошибка курса отображается и позволяет п�
   fireEvent.click(screen.getByRole('button', { name: 'Повторить загрузку курса' }));
   expect(await screen.findByText(/Курс обновлён/)).toBeInTheDocument();
   expect(global.fetch).toHaveBeenCalledTimes(2);
+});
+
+test('некорректный курс не используется и его можно загрузить повторно', async () => {
+  global.fetch.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({
+      result: 'success',
+      time_last_update_utc: 'not a date',
+      time_next_update_unix: 0,
+      rates: { RUB: -1, CNY: 0 },
+    }),
+  });
+  render(<App />);
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Цены в рублях и юанях временно недоступны');
+  fireEvent.click(screen.getByRole('button', { name: 'Повторить загрузку курса' }));
+  expect(await screen.findByText(/Курс обновлён/)).toBeInTheDocument();
 });
 
 test('используется нейтральная тема без переключателя', async () => {
