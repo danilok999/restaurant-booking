@@ -1,12 +1,45 @@
 import { useState } from 'react';
 import './App.css';
 
-const menuItems = [
-  { id: 'margherita', name: 'Пицца «Маргарита»', description: 'Томаты, моцарелла, базилик', price: 14 },
-  { id: 'carbonara', name: 'Паста «Карбонара»', description: 'Паста, сливочный соус, пармезан', price: 16 },
-  { id: 'caesar', name: 'Салат «Цезарь»', description: 'Курица, салат романо, соус', price: 12 },
-  { id: 'tiramisu', name: 'Тирамису', description: 'Кофе, маскарпоне, какао', price: 8 },
+const menuGroups = [
+  {
+    id: 'under-six',
+    title: 'Детям до 6 лет',
+    items: [
+      { id: 'vegetable-soup', name: 'Овощной суп-пюре', description: 'Нежный крем-суп из овощей', price: 6 },
+      { id: 'mini-meatballs', name: 'Фрикадельки с пюре', description: 'Куриные фрикадельки и картофельное пюре', price: 8 },
+      { id: 'fruit-bowl', name: 'Фруктовая тарелка', description: 'Свежие сезонные фрукты', price: 5 },
+    ],
+  },
+  {
+    id: 'children',
+    title: 'Детям от 6 до 14 лет',
+    items: [
+      { id: 'mini-pizza', name: 'Мини-пицца', description: 'Томаты и моцарелла', price: 9 },
+      { id: 'cheese-pasta', name: 'Паста с сыром', description: 'Паста в нежном сырном соусе', price: 8 },
+      { id: 'chicken-bites', name: 'Куриные кусочки', description: 'Курица с картофельными дольками', price: 10 },
+    ],
+  },
+  {
+    id: 'teenagers',
+    title: 'Подросткам от 14 до 18 лет',
+    items: [
+      { id: 'classic-burger', name: 'Бургер с картофелем', description: 'Котлета, овощи и картофельные дольки', price: 15 },
+      { id: 'carbonara', name: 'Паста «Карбонара»', description: 'Паста, сливочный соус, пармезан', price: 16 },
+      { id: 'caesar', name: 'Салат «Цезарь»', description: 'Курица, салат романо, соус', price: 12 },
+    ],
+  },
+  {
+    id: 'adults',
+    title: 'Взрослым от 18 до 90+ лет',
+    items: [
+      { id: 'margherita', name: 'Пицца «Маргарита»', description: 'Томаты, моцарелла, базилик', price: 14 },
+      { id: 'seafood-pasta', name: 'Паста с морепродуктами', description: 'Паста, морепродукты, томатный соус', price: 19 },
+      { id: 'tiramisu', name: 'Тирамису', description: 'Кофе, маскарпоне, какао', price: 8 },
+    ],
+  },
 ];
+const menuItems = menuGroups.flatMap((group) => group.items);
 
 function getGuestLabel(count) {
   const number = Number(count);
@@ -263,30 +296,37 @@ function App() {
                     <span className="card-label">КУХНЯ РЕСТОРАНА</span>
                     <span className="tag">{selectedDishes.length} выбрано</span>
                   </div>
-                  <h2>Меню</h2>
-                  <p className="hint">Отметьте блюда, которые хотите добавить.</p>
-                  <div className="menu-grid">
-                    {menuItems.map((item) => (
-                      <label
-                        className={`menu-item${selectedMenuItems.includes(item.id) ? ' selected' : ''}`}
-                        key={item.id}
-                      >
-                        <span className="menu-copy">
-                          <strong>{item.name}</strong>
-                          <span>{item.description}</span>
-                        </span>
-                        <span className="menu-choice">
-                          <strong>€{item.price}</strong>
-                          <input
-                            type="checkbox"
-                            aria-label={`Добавить: ${item.name}`}
-                            checked={selectedMenuItems.includes(item.id)}
-                            onChange={() => toggleMenuItem(item.id)}
-                          />
-                        </span>
-                      </label>
-                    ))}
-                  </div>
+                    <h2>Меню для всей семьи</h2>
+                    <p className="hint">Выберите блюда в подходящем возрастном разделе.</p>
+                    <div className="menu-sections">
+                      {menuGroups.map((group) => (
+                        <section className="menu-section" key={group.id} aria-labelledby={`${group.id}-heading`}>
+                          <h3 id={`${group.id}-heading`}>{group.title}</h3>
+                          <div className="menu-grid">
+                            {group.items.map((item) => (
+                              <label
+                                className={`menu-item${selectedMenuItems.includes(item.id) ? ' selected' : ''}`}
+                                key={item.id}
+                              >
+                                <span className="menu-copy">
+                                  <strong>{item.name}</strong>
+                                  <span>{item.description}</span>
+                                </span>
+                                <span className="menu-choice">
+                                  <strong>€{item.price}</strong>
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Добавить: ${item.name}`}
+                                    checked={selectedMenuItems.includes(item.id)}
+                                    onChange={() => toggleMenuItem(item.id)}
+                                  />
+                                </span>
+                              </label>
+                            ))}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
                   <div className="menu-total">
                     <span>Сумма выбранных блюд</span>
                     <strong>€{menuTotal.toFixed(2)}</strong>

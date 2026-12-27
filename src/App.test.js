@@ -64,6 +64,11 @@ test('выбранные блюда показываются на вкладке
   registerGuest();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Меню' }));
+  expect(screen.getByRole('heading', { name: 'Меню для всей семьи' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Детям до 6 лет' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Детям от 6 до 14 лет' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Подросткам от 14 до 18 лет' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Взрослым от 18 до 90+ лет' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Пицца «Маргарита»' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Тирамису' }));
   expect(screen.getByText('€22.00')).toBeInTheDocument();

@@ -374,6 +374,17 @@
   gap: 10px;
 }
 
+.menu-sections {
+  display: grid;
+  gap: 24px;
+}
+
+.menu-section h3 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 17px;
+}
+
 .menu-item {
   display: flex;
   align-items: center;
