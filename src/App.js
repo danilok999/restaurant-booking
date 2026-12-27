@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import './App.css';
 
+const menuItems = [
+  { id: 'margherita', name: 'Пицца «Маргарита»', description: 'Томаты, моцарелла, базилик', price: 14 },
+  { id: 'carbonara', name: 'Паста «Карбонара»', description: 'Паста, сливочный соус, пармезан', price: 16 },
+  { id: 'caesar', name: 'Салат «Цезарь»', description: 'Курица, салат романо, соус', price: 12 },
+  { id: 'tiramisu', name: 'Тирамису', description: 'Кофе, маскарпоне, какао', price: 8 },
+];
+
 function getGuestLabel(count) {
   const number = Number(count);
   const lastTwoDigits = number % 100;
@@ -26,8 +33,14 @@ function App() {
   const [selectedTable, setSelectedTable] = useState(null);
   const [guestCount, setGuestCount] = useState('2');
   const [isDarkTheme, setIsDarkTheme] = useState(false);
+  const [activeTab, setActiveTab] = useState('booking');
+  const [selectedMenuItems, setSelectedMenuItems] = useState([]);
+  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const tables = Array.from({ length: 18 }, (_, index) => index + 1);
   const guestCountIsValid = Number(guestCount) >= 1 && Number(guestCount) <= 10;
+  const selectedDishes = menuItems.filter((item) => selectedMenuItems.includes(item.id));
+  const menuTotal = selectedDishes.reduce((total, item) => total + item.price, 0);
 
   function cancelBooking() {
     setIsBooked(false);
@@ -43,6 +56,15 @@ function App() {
       phone: formData.get('phone').trim(),
       email: formData.get('email').trim(),
     });
+  }
+
+  function toggleMenuItem(itemId) {
+    setSelectedMenuItems((items) => (
+      items.includes(itemId)
+        ? items.filter((id) => id !== itemId)
+        : [...items, itemId]
+    ));
+    setPaymentConfirmed(false);
   }
 
   return (
@@ -115,7 +137,44 @@ function App() {
           ) : (
             <>
               <p className="guest-greeting">Здравствуйте, {guestInfo.name}!</p>
-              <article className="card restaurant-card">
+              <nav className="tab-bar" role="tablist" aria-label="Разделы ресторана">
+                <button
+                  className={`tab-button${activeTab === 'booking' ? ' active' : ''}`}
+                  id="booking-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'booking'}
+                  aria-controls="booking-panel"
+                  onClick={() => setActiveTab('booking')}
+                >
+                  Бронирование
+                </button>
+                <button
+                  className={`tab-button${activeTab === 'menu' ? ' active' : ''}`}
+                  id="menu-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'menu'}
+                  aria-controls="menu-panel"
+                  onClick={() => setActiveTab('menu')}
+                >
+                  Меню
+                </button>
+                <button
+                  className={`tab-button${activeTab === 'payment' ? ' active' : ''}`}
+                  id="payment-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'payment'}
+                  aria-controls="payment-panel"
+                  onClick={() => setActiveTab('payment')}
+                >
+                  Оплата
+                </button>
+              </nav>
+
+              {activeTab === 'booking' && (
+              <article className="card restaurant-card" id="booking-panel" role="tabpanel" aria-labelledby="booking-tab">
                 <div className="card-heading">
                   <span className="card-label">БРОНИРОВАНИЕ НА СЕГОДНЯ</span>
                   <span className="tag">Ресторан</span>
@@ -196,6 +255,112 @@ function App() {
                   </div>
                 )}
               </article>
+              )}
+
+              {activeTab === 'menu' && (
+                <article className="card restaurant-card tab-panel" id="menu-panel" role="tabpanel" aria-labelledby="menu-tab">
+                  <div className="card-heading">
+                    <span className="card-label">КУХНЯ РЕСТОРАНА</span>
+                    <span className="tag">{selectedDishes.length} выбрано</span>
+                  </div>
+                  <h2>Меню</h2>
+                  <p className="hint">Отметьте блюда, которые хотите добавить.</p>
+                  <div className="menu-grid">
+                    {menuItems.map((item) => (
+                      <label
+                        className={`menu-item${selectedMenuItems.includes(item.id) ? ' selected' : ''}`}
+                        key={item.id}
+                      >
+                        <span className="menu-copy">
+                          <strong>{item.name}</strong>
+                          <span>{item.description}</span>
+                        </span>
+                        <span className="menu-choice">
+                          <strong>€{item.price}</strong>
+                          <input
+                            type="checkbox"
+                            aria-label={`Добавить: ${item.name}`}
+                            checked={selectedMenuItems.includes(item.id)}
+                            onChange={() => toggleMenuItem(item.id)}
+                          />
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className="menu-total">
+                    <span>Сумма выбранных блюд</span>
+                    <strong>€{menuTotal.toFixed(2)}</strong>
+                  </div>
+                </article>
+              )}
+
+              {activeTab === 'payment' && (
+                <article className="card restaurant-card tab-panel" id="payment-panel" role="tabpanel" aria-labelledby="payment-tab">
+                  <div className="card-heading">
+                    <span className="card-label">ДЕМОНСТРАЦИОННЫЙ РЕЖИМ</span>
+                    <span className="tag">Без списания</span>
+                  </div>
+                  <h2>Оплата</h2>
+                  <p className="hint">
+                    Выберите способ оплаты. Данные карты не запрашиваются, реальные платежи не выполняются.
+                  </p>
+                  <div className="payment-summary">
+                    <strong>Выбранные блюда</strong>
+                    {selectedDishes.length === 0 ? (
+                      <p className="hint">Сначала выберите блюда во вкладке «Меню».</p>
+                    ) : (
+                      selectedDishes.map((item) => (
+                        <div className="payment-item" key={item.id}>
+                          <span>{item.name}</span>
+                          <strong>€{item.price}</strong>
+                        </div>
+                      ))
+                    )}
+                    <div className="menu-total">
+                      <span>Итого</span>
+                      <strong>€{menuTotal.toFixed(2)}</strong>
+                    </div>
+                  </div>
+                  <div className="payment-methods" role="group" aria-label="Способ оплаты">
+                    <button
+                      className={`payment-method${paymentMethod === 'card' ? ' selected' : ''}`}
+                      type="button"
+                      aria-pressed={paymentMethod === 'card'}
+                      onClick={() => {
+                        setPaymentMethod('card');
+                        setPaymentConfirmed(false);
+                      }}
+                    >
+                      Банковская карта
+                    </button>
+                    <button
+                      className={`payment-method${paymentMethod === 'cash' ? ' selected' : ''}`}
+                      type="button"
+                      aria-pressed={paymentMethod === 'cash'}
+                      onClick={() => {
+                        setPaymentMethod('cash');
+                        setPaymentConfirmed(false);
+                      }}
+                    >
+                      Наличные в ресторане
+                    </button>
+                  </div>
+                  <button
+                    className="button"
+                    type="button"
+                    disabled={selectedDishes.length === 0}
+                    onClick={() => setPaymentConfirmed(true)}
+                  >
+                    Подтвердить способ оплаты
+                  </button>
+                  {paymentConfirmed && (
+                    <p className="success-message" role="status">
+                      Выбран способ оплаты: {paymentMethod === 'card' ? 'банковская карта' : 'наличные в ресторане'}.
+                      Это демонстрация — оплата не выполняется.
+                    </p>
+                  )}
+                </article>
+              )}
             </>
           )}
         </section>

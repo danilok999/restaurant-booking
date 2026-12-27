@@ -59,6 +59,26 @@ test('заказ в интерфейсе отсутствует', () => {
   expect(screen.queryByRole('button', { name: 'Оформить заказ' })).not.toBeInTheDocument();
 });
 
+test('выбранные блюда показываются на вкладке оплаты и можно выбрать способ оплаты', () => {
+  render(<App />);
+  registerGuest();
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Меню' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Пицца «Маргарита»' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Тирамису' }));
+  expect(screen.getByText('€22.00')).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('tab', { name: 'Оплата' }));
+  expect(screen.getByText('Пицца «Маргарита»')).toBeInTheDocument();
+  expect(screen.getByText('Тирамису')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Подтвердить способ оплаты' })).toBeEnabled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Наличные в ресторане' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Подтвердить способ оплаты' }));
+  expect(screen.getByRole('status')).toHaveTextContent('наличные в ресторане');
+  expect(screen.getByRole('status')).toHaveTextContent('оплата не выполняется');
+});
+
 test('переключатель меняет тему', () => {
   render(<App />);
 
