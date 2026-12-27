@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState } from 'react';
-import dragonFrame from './dragon-frame.svg';
 import './App.css';
 
 const menuGroups = [
@@ -256,7 +255,6 @@ function App() {
         <section aria-label="Бронирование столика">
           {!guestInfo ? (
             <article className="card registration-card">
-              <img className="dragon-frame" src={dragonFrame} alt="" aria-hidden="true" />
               <div className="card-heading">
                 <span className="card-label">ПЕРЕД БРОНИРОВАНИЕМ</span>
                 <span className="tag">Регистрация</span>

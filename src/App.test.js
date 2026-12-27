@@ -37,7 +37,7 @@ async function registerGuest() {
 test('регистрация открывает зал из 18 столиков', async () => {
   await renderApp();
 
-  expect(document.querySelector('.dragon-frame')).toHaveAttribute('aria-hidden', 'true');
+  expect(document.querySelector('.dragon-frame')).not.toBeInTheDocument();
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Имя'), { target: { value: '  ' } });
   expect(screen.getByLabelText('Имя')).toBeInvalid();
