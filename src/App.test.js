@@ -37,6 +37,7 @@ async function registerGuest() {
 test('регистрация открывает зал из 18 столиков', async () => {
   await renderApp();
 
+  expect(document.querySelector('.dragon-frame')).toHaveAttribute('aria-hidden', 'true');
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   await registerGuest();
   expect(screen.getByText('Здравствуйте, Анна!')).toBeInTheDocument();
@@ -56,6 +57,18 @@ test('можно выбрать столик и количество госте�
   expect(screen.getByRole('checkbox', { name: 'Столик 7' })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: 'Столик 12' })).toBeChecked();
 
+  const timeInput = screen.getByLabelText('Время бронирования');
+  expect(timeInput).toHaveValue('19:00');
+  expect(timeInput).toHaveAttribute('min', '12:00');
+  expect(timeInput).toHaveAttribute('max', '22:00');
+  expect(timeInput).toHaveAttribute('step', '1800');
+  fireEvent.change(timeInput, { target: { value: '18:30' } });
+  expect(screen.getByText(/Сегодня, 18:30/)).toBeInTheDocument();
+  fireEvent.change(timeInput, { target: { value: '22:30' } });
+  expect(screen.getByRole('alert')).toHaveTextContent('Выберите доступное время');
+  expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
+  fireEvent.change(timeInput, { target: { value: '18:30' } });
+
   fireEvent.change(screen.getByLabelText('Количество гостей'), { target: { value: '11' } });
   expect(screen.getByRole('alert')).toHaveTextContent('свяжитесь с администрацией');
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
@@ -64,6 +77,7 @@ test('можно выбрать столик и количество госте�
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: 'Забронировать столик' }));
   expect(screen.getByText(/Вы забронировали столик №12!/)).toBeInTheDocument();
+  expect(screen.getAllByText(/Сегодня, 18:30/)).toHaveLength(2);
   expect(screen.getAllByText(/4 гостя/)).toHaveLength(2);
   expect(screen.getByText('Бронирование подтверждено')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Отменить бронирование' })).toBeInTheDocument();

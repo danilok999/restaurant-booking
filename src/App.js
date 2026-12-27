@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import dragonFrame from './dragon-frame.svg';
 import './App.css';
 
 const menuGroups = [
@@ -73,6 +74,7 @@ function App() {
   const [isBooked, setIsBooked] = useState(false);
   const [selectedTable, setSelectedTable] = useState(null);
   const [guestCount, setGuestCount] = useState('2');
+  const [reservationTime, setReservationTime] = useState('19:00');
   const [activeTab, setActiveTab] = useState('booking');
   const [selectedMenuItems, setSelectedMenuItems] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState('card');
@@ -84,6 +86,12 @@ function App() {
   const [exchangeRateRequest, setExchangeRateRequest] = useState(0);
   const tables = Array.from({ length: 18 }, (_, index) => index + 1);
   const guestCountIsValid = Number(guestCount) >= 1 && Number(guestCount) <= 10;
+  const reservationTimeIsValid = (
+    /^\d{2}:\d{2}$/.test(reservationTime)
+    && reservationTime >= '12:00'
+    && reservationTime <= '22:00'
+    && Number(reservationTime.slice(3)) % 30 === 0
+  );
   const selectedDishes = menuItems.filter((item) => selectedMenuItems.includes(item.id));
   const menuTotal = selectedDishes.reduce((total, item) => total + item.price, 0);
 
@@ -220,6 +228,7 @@ function App() {
         <section aria-label="Бронирование столика">
           {!guestInfo ? (
             <article className="card registration-card">
+              <img className="dragon-frame" src={dragonFrame} alt="" aria-hidden="true" />
               <div className="card-heading">
                 <span className="card-label">ПЕРЕД БРОНИРОВАНИЕМ</span>
                 <span className="tag">Регистрация</span>
@@ -307,7 +316,7 @@ function App() {
                 <h2>金龙餐厅</h2>
                 <p className="restaurant-subtitle">Китайский ресторан «Золотой дракон»</p>
                 <p className="details">
-                  Сегодня, 19:00 <span>·</span> {guestCount} {getGuestLabel(guestCount)}
+                  Сегодня, {reservationTime} <span>·</span> {guestCount} {getGuestLabel(guestCount)}
                 </p>
                 <p className="price"><strong>{formatMoney(45)}</strong> средний чек</p>
 
@@ -321,7 +330,7 @@ function App() {
                       Вы забронировали столик №{selectedTable}!
                     </p>
                     <p className="details">
-                      Сегодня, 19:00 <span>·</span> {guestCount} {getGuestLabel(guestCount)}
+                      Сегодня, {reservationTime} <span>·</span> {guestCount} {getGuestLabel(guestCount)}
                     </p>
                     <div className="state-actions">
                       <span className="tag">Столик №{selectedTable}</span>
@@ -354,6 +363,32 @@ function App() {
                         </label>
                       ))}
                     </div>
+                    <label className="guest-count" htmlFor="reservation-time">
+                      Время бронирования
+                      <input
+                        id="reservation-time"
+                        type="time"
+                        min="12:00"
+                        max="22:00"
+                        step="1800"
+                        value={reservationTime}
+                        onChange={(event) => setReservationTime(event.target.value)}
+                        aria-invalid={!reservationTimeIsValid}
+                        aria-describedby={
+                          reservationTimeIsValid
+                            ? 'reservation-time-hint'
+                            : 'reservation-time-hint reservation-time-error'
+                        }
+                      />
+                    </label>
+                    <p className="hint" id="reservation-time-hint">
+                      Выберите время с 12:00 до 22:00, шаг — 30 минут.
+                    </p>
+                    {!reservationTimeIsValid && (
+                      <p className="form-error" id="reservation-time-error" role="alert">
+                        Выберите доступное время с интервалом 30 минут.
+                      </p>
+                    )}
                     <label className="guest-count" htmlFor="guest-count">
                       Количество гостей
                       <input
@@ -373,7 +408,7 @@ function App() {
                     )}
                     <button
                       className="button"
-                      disabled={selectedTable === null || !guestCountIsValid}
+                      disabled={selectedTable === null || !guestCountIsValid || !reservationTimeIsValid}
                       onClick={() => setIsBooked(true)}
                     >
                       Забронировать столик
