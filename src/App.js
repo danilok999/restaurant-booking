@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 
 const menuGroups = [
@@ -73,15 +73,80 @@ function App() {
   const [isBooked, setIsBooked] = useState(false);
   const [selectedTable, setSelectedTable] = useState(null);
   const [guestCount, setGuestCount] = useState('2');
-  const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [activeTab, setActiveTab] = useState('booking');
   const [selectedMenuItems, setSelectedMenuItems] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+  const [currency, setCurrency] = useState('RUB');
+  const [exchangeRates, setExchangeRates] = useState(null);
+  const [exchangeRateError, setExchangeRateError] = useState('');
+  const [isLoadingExchangeRates, setIsLoadingExchangeRates] = useState(true);
+  const [exchangeRateRequest, setExchangeRateRequest] = useState(0);
   const tables = Array.from({ length: 18 }, (_, index) => index + 1);
   const guestCountIsValid = Number(guestCount) >= 1 && Number(guestCount) <= 10;
   const selectedDishes = menuItems.filter((item) => selectedMenuItems.includes(item.id));
   const menuTotal = selectedDishes.reduce((total, item) => total + item.price, 0);
+
+  useEffect(() => {
+    let refreshTimer;
+    let isActive = true;
+
+    async function loadExchangeRates() {
+      setIsLoadingExchangeRates(true);
+
+      try {
+        const response = await fetch('https://open.er-api.com/v6/latest/EUR');
+        if (!response.ok) {
+          throw new Error('Сервис курсов валют временно недоступен.');
+        }
+
+        const data = await response.json();
+        if (
+          data.result !== 'success'
+          || !Number.isFinite(data.rates?.RUB)
+          || !Number.isFinite(data.rates?.CNY)
+          || typeof data.time_last_update_utc !== 'string'
+          || !Number.isFinite(data.time_next_update_unix)
+        ) {
+          throw new Error('Сервис курсов валют вернул некорректные данные.');
+        }
+
+        if (!isActive) return;
+
+        setExchangeRates({
+          RUB: data.rates.RUB,
+          CNY: data.rates.CNY,
+          updatedAt: data.time_last_update_utc,
+        });
+        setExchangeRateError('');
+        refreshTimer = setTimeout(
+          loadExchangeRates,
+          Math.max(data.time_next_update_unix * 1000 - Date.now(), 60_000),
+        );
+      } catch {
+        if (!isActive) return;
+
+        setExchangeRateError('Не удалось подключиться к сервису курсов валют. Проверьте интернет и повторите попытку.');
+        refreshTimer = setTimeout(loadExchangeRates, 15 * 60_000);
+      } finally {
+        if (isActive) setIsLoadingExchangeRates(false);
+      }
+    }
+
+    loadExchangeRates();
+    return () => {
+      isActive = false;
+      clearTimeout(refreshTimer);
+    };
+  }, [exchangeRateRequest]);
+
+  function formatMoney(amount, targetCurrency = currency) {
+    if (!exchangeRates) return '—';
+
+    const symbol = targetCurrency === 'RUB' ? '₽' : '¥';
+    const convertedAmount = amount * exchangeRates[targetCurrency];
+    return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(convertedAmount)} ${symbol}`;
+  }
 
   function cancelBooking() {
     setIsBooked(false);
@@ -109,7 +174,7 @@ function App() {
   }
 
   return (
-    <div className={`app${isDarkTheme ? ' dark-theme' : ''}`}>
+    <div className="app">
       <main className="page">
         <header className="page-header">
           <div className="header-top">
@@ -122,16 +187,35 @@ function App() {
                   : 'Укажите свои данные, чтобы перейти к бронированию.'}
               </p>
             </div>
-            <button
-              className="theme-button"
-              type="button"
-              aria-pressed={isDarkTheme}
-              onClick={() => setIsDarkTheme(!isDarkTheme)}
-            >
-              {isDarkTheme ? '☀ Светлая тема' : '☾ Тёмная тема'}
-            </button>
           </div>
         </header>
+
+        <div className="exchange-rate-notice" aria-live="polite">
+          {exchangeRates && (
+            <p className="hint" role="status">
+              Курс обновлён {new Intl.DateTimeFormat('ru-RU', {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+                timeZone: 'UTC',
+              }).format(new Date(exchangeRates.updatedAt))} UTC. Курс обновляется ежедневно.
+            </p>
+          )}
+          {!exchangeRates && isLoadingExchangeRates && (
+            <p className="hint" role="status">Загружаем актуальный курс валют…</p>
+          )}
+          {exchangeRateError && (
+            <div className="exchange-rate-error" role="alert">
+              <span>{exchangeRateError} Цены в рублях и юанях временно недоступны.</span>
+              <button
+                className="retry-rate-button"
+                type="button"
+                onClick={() => setExchangeRateRequest((request) => request + 1)}
+              >
+                Повторить загрузку курса
+              </button>
+            </div>
+          )}
+        </div>
 
         <section aria-label="Бронирование столика">
           {!guestInfo ? (
@@ -225,7 +309,7 @@ function App() {
                 <p className="details">
                   Сегодня, 19:00 <span>·</span> {guestCount} {getGuestLabel(guestCount)}
                 </p>
-                <p className="price"><strong>€45</strong> средний чек</p>
+                <p className="price"><strong>{formatMoney(45)}</strong> средний чек</p>
 
                 {isBooked ? (
                   <div className="state-block">
@@ -322,7 +406,7 @@ function App() {
                                   <span>{item.description}</span>
                                 </span>
                                 <span className="menu-choice">
-                                  <strong>€{item.price}</strong>
+                                  <strong>{formatMoney(item.price)}</strong>
                                   <input
                                     type="checkbox"
                                     aria-label={`Добавить: ${item.name}`}
@@ -338,7 +422,7 @@ function App() {
                     </div>
                   <div className="menu-total">
                     <span>Сумма выбранных блюд</span>
-                    <strong>€{menuTotal.toFixed(2)}</strong>
+                    <strong>{formatMoney(menuTotal)}</strong>
                   </div>
                 </article>
               )}
@@ -353,6 +437,40 @@ function App() {
                   <p className="hint">
                     Выберите способ оплаты. Данные карты не запрашиваются, реальные платежи не выполняются.
                   </p>
+                  <div className="currency-selection">
+                    <p className="hint">Валюта оплаты</p>
+                    <div className="payment-methods" role="group" aria-label="Валюта оплаты">
+                      <button
+                        className={`payment-method${currency === 'RUB' ? ' selected' : ''}`}
+                        type="button"
+                        aria-pressed={currency === 'RUB'}
+                        disabled={!exchangeRates}
+                        onClick={() => {
+                          setCurrency('RUB');
+                          setPaymentConfirmed(false);
+                        }}
+                      >
+                        <span>Российские рубли (₽)</span>
+                        <small>1 € = {formatMoney(1, 'RUB')}</small>
+                      </button>
+                      <button
+                        className={`payment-method${currency === 'CNY' ? ' selected' : ''}`}
+                        type="button"
+                        aria-pressed={currency === 'CNY'}
+                        disabled={!exchangeRates}
+                        onClick={() => {
+                          setCurrency('CNY');
+                          setPaymentConfirmed(false);
+                        }}
+                      >
+                        <span>Китайские юани (¥)</span>
+                        <small>1 € = {formatMoney(1, 'CNY')}</small>
+                      </button>
+                    </div>
+                    <p className="hint currency-update">
+                      Курсы берутся у ExchangeRate-API и автоматически обновляются раз в сутки.
+                    </p>
+                  </div>
                   <div className="payment-summary">
                     <strong>Выбранные блюда</strong>
                     {selectedDishes.length === 0 ? (
@@ -361,13 +479,13 @@ function App() {
                       selectedDishes.map((item) => (
                         <div className="payment-item" key={item.id}>
                           <span>{item.name}</span>
-                          <strong>€{item.price}</strong>
+                          <strong>{formatMoney(item.price)}</strong>
                         </div>
                       ))
                     )}
                     <div className="menu-total">
                       <span>Итого</span>
-                      <strong>€{menuTotal.toFixed(2)}</strong>
+                      <strong>{formatMoney(menuTotal)}</strong>
                     </div>
                   </div>
                   <div className="payment-methods" role="group" aria-label="Способ оплаты">

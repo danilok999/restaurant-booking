@@ -1,41 +1,21 @@
 .app {
-  --page-background: #fbf3e5;
-  --surface: #fffaf0;
-  --text: #33251c;
-  --muted: #766352;
-  --subtle: #96816b;
-  --border: #e8d6b7;
-  --tag-background: #f5e7c9;
-  --tag-text: #8b4a27;
-  --accent: #b63227;
-  --accent-hover: #91231d;
-  --button-text: #fff9ed;
-  --secondary-hover: #f7ead6;
-  --separator: #ead9bc;
-  --outline: #d09a4b;
+  --page-background: #f5f5f4;
+  --surface: #fff;
+  --text: #27272a;
+  --muted: #71717a;
+  --subtle: #a1a1aa;
+  --border: #e4e4e7;
+  --tag-background: #f4f4f5;
+  --tag-text: #52525b;
+  --accent: #57534e;
+  --accent-hover: #44403c;
+  --button-text: #fff;
+  --secondary-hover: #fafaf9;
+  --separator: #e4e4e7;
+  --outline: #a1a1aa;
   min-height: 100vh;
   color: var(--text);
-  background:
-    radial-gradient(ellipse at 12% 0%, rgb(182 50 39 / 8%), transparent 28rem),
-    var(--page-background);
-  transition: background 180ms ease, color 180ms ease;
-}
-
-.dark-theme {
-  --page-background: #211714;
-  --surface: #30221d;
-  --text: #f6ead3;
-  --muted: #c8b59a;
-  --subtle: #ad967b;
-  --border: #594033;
-  --tag-background: #463027;
-  --tag-text: #e7c27e;
-  --accent: #e35d48;
-  --accent-hover: #f2765b;
-  --button-text: #2e1a16;
-  --secondary-hover: #3b2a23;
-  --separator: #594033;
-  --outline: #e2b466;
+  background: var(--page-background);
 }
 
 .page {
@@ -51,11 +31,40 @@
   border-bottom: 1px solid var(--border);
 }
 
-.header-top {
+.exchange-rate-notice {
+  max-width: 720px;
+  margin: -20px 0 24px;
+  font-size: 13px;
+}
+
+.exchange-rate-notice > .hint {
+  margin-bottom: 0;
+}
+
+.exchange-rate-error {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 12px;
+  padding: 12px;
+  color: #bd493d;
+  background: var(--surface);
+  border: 1px solid currentColor;
+  border-radius: 5px;
+}
+
+.retry-rate-button {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.header-top {
+  display: block;
 }
 
 .header-top > div > p:last-child {
@@ -101,35 +110,14 @@
   line-height: 1.08;
 }
 
-.theme-button {
-  flex: 0 0 auto;
-  padding: 9px 13px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.theme-button:hover {
-  background: var(--secondary-hover);
-}
-
-.theme-button:focus-visible {
-  outline: 3px solid var(--outline);
-  outline-offset: 3px;
-}
-
 .card {
   display: flex;
   flex-direction: column;
   padding: 28px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 5px 16px;
-  box-shadow: 0 12px 32px rgb(82 44 24 / 8%), inset 0 0 0 3px rgb(208 154 75 / 8%);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(39 39 42 / 5%);
 }
 
 .restaurant-card {
@@ -156,7 +144,7 @@
   padding: 6px 10px;
   color: var(--tag-text);
   background: var(--tag-background);
-  border-radius: 4px;
+  border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
 }
@@ -238,7 +226,7 @@
   color: var(--muted);
   background: var(--page-background);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 10px;
   cursor: pointer;
   font-size: 11px;
   transition: background 150ms ease, border-color 150ms ease;
@@ -422,7 +410,7 @@
   padding: 14px;
   background: var(--page-background);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -496,6 +484,34 @@
   gap: 10px;
 }
 
+.currency-selection {
+  display: grid;
+  gap: 10px;
+}
+
+.currency-selection > .hint {
+  margin: 0;
+}
+
+.currency-selection .payment-method {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+
+.currency-selection .payment-method small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.currency-selection .payment-method:disabled {
+  cursor: wait;
+}
+
+.currency-update {
+  font-size: 12px;
+}
+
 .payment-method {
   min-height: 46px;
   padding: 10px;
@@ -538,7 +554,7 @@
   color: var(--button-text);
   background: var(--accent);
   border: 1px solid var(--accent);
-  border-radius: 5px;
+  border-radius: 9px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 650;
@@ -614,9 +630,13 @@
     grid-template-columns: 1fr;
   }
 
-  .header-top {
-    flex-direction: column-reverse;
-    gap: 20px;
+  .exchange-rate-notice {
+    margin-top: -8px;
+  }
+
+  .exchange-rate-error {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .state-actions {
@@ -644,10 +664,6 @@
 
   .page-header h1 {
     font-size: clamp(29px, 9vw, 36px);
-  }
-
-  .header-top {
-    gap: 16px;
   }
 
   .card {

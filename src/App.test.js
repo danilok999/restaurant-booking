@@ -2,7 +2,30 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import App from './App';
 
-function registerGuest() {
+const originalFetch = global.fetch;
+
+beforeEach(() => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      result: 'success',
+      time_last_update_utc: 'Sun, 27 Dec 2026 00:02:31 +0000',
+      time_next_update_unix: Math.floor(Date.now() / 1000) + 86_400,
+      rates: { RUB: 90, CNY: 7.2 },
+    }),
+  });
+});
+
+afterEach(() => {
+  global.fetch = originalFetch;
+});
+
+async function renderApp() {
+  render(<App />);
+  await screen.findByText(/Курс обновлён/);
+}
+
+async function registerGuest() {
   fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Анна' } });
   fireEvent.change(screen.getByLabelText('Номер телефона'), { target: { value: '+79001234567' } });
   fireEvent.change(screen.getByLabelText('Электронная почта'), {
@@ -11,11 +34,11 @@ function registerGuest() {
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить к бронированию' }));
 }
 
-test('регистрация открывает зал из 18 столиков', () => {
-  render(<App />);
+test('регистрация открывает зал из 18 столиков', async () => {
+  await renderApp();
 
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-  registerGuest();
+  await registerGuest();
   expect(screen.getByText('Здравствуйте, Анна!')).toBeInTheDocument();
 
   const tables = screen.getAllByRole('checkbox');
@@ -23,9 +46,9 @@ test('регистрация открывает зал из 18 столиков'
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeDisabled();
 });
 
-test('можно выбрать столик и количество гостей, подтвердить и отменить бронирование', () => {
-  render(<App />);
-  registerGuest();
+test('можно выбрать столик и количество гостей, подтвердить и отменить бронирование', async () => {
+  await renderApp();
+  await registerGuest();
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Столик 7' }));
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeEnabled();
@@ -40,7 +63,7 @@ test('можно выбрать столик и количество госте�
   fireEvent.change(screen.getByLabelText('Количество гостей'), { target: { value: '4' } });
   expect(screen.getByRole('button', { name: 'Забронировать столик' })).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: 'Забронировать столик' }));
-  expect(screen.getByRole('status')).toHaveTextContent('Вы забронировали столик №12!');
+  expect(screen.getByText(/Вы забронировали столик №12!/)).toBeInTheDocument();
   expect(screen.getAllByText(/4 гостя/)).toHaveLength(2);
   expect(screen.getByText('Бронирование подтверждено')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Отменить бронирование' })).toBeInTheDocument();
@@ -52,16 +75,16 @@ test('можно выбрать столик и количество госте�
   expect(screen.getAllByRole('checkbox').every((table) => !table.checked)).toBe(true);
 });
 
-test('заказ в интерфейсе отсутствует', () => {
-  render(<App />);
+test('заказ в интерфейсе отсутствует', async () => {
+  await renderApp();
 
   expect(screen.queryByText('Заказ')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Оформить заказ' })).not.toBeInTheDocument();
 });
 
-test('выбранные блюда показываются на вкладке оплаты и можно выбрать способ оплаты', () => {
-  render(<App />);
-  registerGuest();
+test('выбранные блюда показываются на вкладке оплаты и можно выбрать способ оплаты', async () => {
+  await renderApp();
+  await registerGuest();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Меню' }));
   expect(screen.getByRole('heading', { name: 'Меню для всей семьи' })).toBeInTheDocument();
@@ -72,24 +95,35 @@ test('выбранные блюда показываются на вкладке
   expect(screen.getAllByRole('checkbox')).toHaveLength(20);
   fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Овощной суп-пюре' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Утка по-пекински' }));
-  expect(screen.getByText('€34.00')).toBeInTheDocument();
+  expect(screen.getByText(/3\s*060 ₽/)).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Оплата' }));
   expect(screen.getByText('Овощной суп-пюре')).toBeInTheDocument();
   expect(screen.getByText('Утка по-пекински')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Российские рубли \(₽\).*1 € = 90 ₽/ })).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('button', { name: 'Подтвердить способ оплаты' })).toBeEnabled();
 
+  fireEvent.click(screen.getByRole('button', { name: /Китайские юани \(¥\)/ }));
+  expect(screen.getByText('244,8 ¥')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Наличные в ресторане' }));
   fireEvent.click(screen.getByRole('button', { name: 'Подтвердить способ оплаты' }));
-  expect(screen.getByRole('status')).toHaveTextContent('наличные в ресторане');
-  expect(screen.getByRole('status')).toHaveTextContent('оплата не выполняется');
+  expect(screen.getByText(/Выбран способ оплаты: наличные в ресторане/)).toBeInTheDocument();
+  expect(screen.getByText(/оплата не выполняется/)).toBeInTheDocument();
 });
 
-test('переключатель меняет тему', () => {
+test('ошибка курса отображается и позволяет повторить загрузку', async () => {
+  global.fetch.mockRejectedValueOnce(new Error('Ошибка сети'));
   render(<App />);
 
-  const themeButton = screen.getByRole('button', { name: '☾ Тёмная тема' });
-  fireEvent.click(themeButton);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось подключиться');
+  fireEvent.click(screen.getByRole('button', { name: 'Повторить загрузку курса' }));
+  expect(await screen.findByText(/Курс обновлён/)).toBeInTheDocument();
+  expect(global.fetch).toHaveBeenCalledTimes(2);
+});
 
-  expect(screen.getByRole('button', { name: '☀ Светлая тема' })).toHaveAttribute('aria-pressed', 'true');
+test('используется нейтральная тема без переключателя', async () => {
+  await renderApp();
+
+  expect(screen.queryByRole('button', { name: /тёмная тема|светлая тема/i })).not.toBeInTheDocument();
+  expect(document.querySelector('.app')).not.toHaveClass('dark-theme');
 });
