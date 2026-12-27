@@ -93,6 +93,20 @@ function isValidReservationTime(time) {
   return minutes >= 720 && minutes <= 1320 && Number(match[2]) % 30 === 0;
 }
 
+function ChoiceButton({ selected, onClick, disabled, children }) {
+  return (
+    <button
+      className={`payment-method${selected ? ' selected' : ''}`}
+      type="button"
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
 function App() {
   const [guestInfo, setGuestInfo] = useState(null);
   const [isBooked, setIsBooked] = useState(false);
@@ -155,7 +169,7 @@ function App() {
       } catch {
         if (!isActive) return;
 
-        setExchangeRateError('Не удалось подключиться к сервису курсов валют. Проверьте интернет и повторите попытку.');
+        setExchangeRateError('Не удалось получить актуальный курс валют. Проверьте соединение и повторите попытку.');
         refreshTimer = setTimeout(loadExchangeRates, 15 * 60_000);
       } finally {
         if (isActive) setIsLoadingExchangeRates(false);
@@ -471,12 +485,10 @@ function App() {
                     <p className="hint">Валюта оплаты</p>
                     <div className="payment-methods" role="group" aria-label="Валюта оплаты">
                       {currencies.map(([code, label]) => (
-                        <button
-                          className={`payment-method${currency === code ? ' selected' : ''}`}
-                          type="button"
-                          aria-pressed={currency === code}
-                          disabled={!exchangeRates}
+                        <ChoiceButton
                           key={code}
+                          selected={currency === code}
+                          disabled={!exchangeRates}
                           onClick={() => {
                             setCurrency(code);
                             setPaymentConfirmed(false);
@@ -484,7 +496,7 @@ function App() {
                         >
                           <span>{label}</span>
                           <small>1 € = {formatMoney(1, code)}</small>
-                        </button>
+                        </ChoiceButton>
                       ))}
                     </div>
                     <p className="hint currency-update">
@@ -510,18 +522,16 @@ function App() {
                   </div>
                   <div className="payment-methods" role="group" aria-label="Способ оплаты">
                     {paymentMethods.map(([method, label]) => (
-                      <button
-                        className={`payment-method${paymentMethod === method ? ' selected' : ''}`}
-                        type="button"
-                        aria-pressed={paymentMethod === method}
+                      <ChoiceButton
                         key={method}
+                        selected={paymentMethod === method}
                         onClick={() => {
                           setPaymentMethod(method);
                           setPaymentConfirmed(false);
                         }}
                       >
                         {label}
-                      </button>
+                      </ChoiceButton>
                     ))}
                   </div>
                   <button

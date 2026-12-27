@@ -142,7 +142,7 @@ test('ошибка курса отображается и позволяет п�
   global.fetch.mockRejectedValueOnce(new Error('Ошибка сети'));
   render(<App />);
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось подключиться');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось получить актуальный курс валют');
   fireEvent.click(screen.getByRole('button', { name: 'Повторить загрузку курса' }));
   expect(await screen.findByText(/Курс обновлён/)).toBeInTheDocument();
   expect(global.fetch).toHaveBeenCalledTimes(2);
