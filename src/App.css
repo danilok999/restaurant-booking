@@ -601,3 +601,103 @@
     margin-left: 0;
   }
 }
+
+@media (max-width: 480px) {
+  .page {
+    width: min(100% - 24px, 440px);
+    padding-top: 28px;
+  }
+
+  .page-header {
+    margin-bottom: 24px;
+  }
+
+  .page-header h1 {
+    font-size: clamp(29px, 9vw, 36px);
+  }
+
+  .header-top {
+    gap: 16px;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 13px;
+  }
+
+  .card-heading {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .card-label {
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+
+  .tag {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .card h2 {
+    margin-top: 21px;
+    font-size: 22px;
+  }
+
+  .state-block {
+    padding-top: 22px;
+  }
+
+  .table-grid {
+    gap: 7px;
+  }
+
+  .table-option {
+    min-height: 64px;
+  }
+
+  .tab-button {
+    padding: 10px 3px;
+    font-size: 12px;
+  }
+
+  .menu-item {
+    gap: 10px;
+    padding: 11px;
+  }
+
+  .menu-copy {
+    min-width: 0;
+  }
+
+  .menu-copy strong {
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+
+  .menu-choice {
+    gap: 8px;
+  }
+
+  .menu-choice strong {
+    white-space: nowrap;
+  }
+
+  .menu-section h3 {
+    font-size: 16px;
+  }
+
+  .payment-summary {
+    padding: 12px;
+  }
+
+  .guest-count {
+    gap: 10px;
+  }
+
+  .page-footer {
+    align-items: flex-start;
+    font-size: 11px;
+  }
+}
