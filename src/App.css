@@ -1,39 +1,41 @@
 .app {
-  --page-background: #f8f6f1;
-  --surface: #fff;
-  --text: #24251f;
-  --muted: #73776c;
-  --subtle: #85897e;
-  --border: #e9e7e0;
-  --tag-background: #f0f2e9;
-  --tag-text: #65704c;
-  --accent: #52673c;
-  --accent-hover: #415431;
-  --button-text: #fff;
-  --secondary-hover: #f5f7f1;
-  --separator: #eeede8;
-  --outline: #a4b892;
+  --page-background: #fbf3e5;
+  --surface: #fffaf0;
+  --text: #33251c;
+  --muted: #766352;
+  --subtle: #96816b;
+  --border: #e8d6b7;
+  --tag-background: #f5e7c9;
+  --tag-text: #8b4a27;
+  --accent: #b63227;
+  --accent-hover: #91231d;
+  --button-text: #fff9ed;
+  --secondary-hover: #f7ead6;
+  --separator: #ead9bc;
+  --outline: #d09a4b;
   min-height: 100vh;
   color: var(--text);
-  background: var(--page-background);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgb(182 50 39 / 8%), transparent 28rem),
+    var(--page-background);
   transition: background 180ms ease, color 180ms ease;
 }
 
 .dark-theme {
-  --page-background: #1d211b;
-  --surface: #292e26;
-  --text: #f1f0e9;
-  --muted: #b0b5a8;
-  --subtle: #a0a698;
-  --border: #3c4337;
-  --tag-background: #383f30;
-  --tag-text: #c0d0aa;
-  --accent: #91aa72;
-  --accent-hover: #a3bc84;
-  --button-text: #1d211b;
-  --secondary-hover: #343b2e;
-  --separator: #41473c;
-  --outline: #b2c99a;
+  --page-background: #211714;
+  --surface: #30221d;
+  --text: #f6ead3;
+  --muted: #c8b59a;
+  --subtle: #ad967b;
+  --border: #594033;
+  --tag-background: #463027;
+  --tag-text: #e7c27e;
+  --accent: #e35d48;
+  --accent-hover: #f2765b;
+  --button-text: #2e1a16;
+  --secondary-hover: #3b2a23;
+  --separator: #594033;
+  --outline: #e2b466;
 }
 
 .page {
@@ -45,6 +47,8 @@
 .page-header {
   max-width: 720px;
   margin-bottom: 36px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
 }
 
 .header-top {
@@ -70,7 +74,24 @@
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0 0 12px;
+}
+
+.eyebrow::before {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--accent);
+  content: '福';
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  font-size: 16px;
+  letter-spacing: 0;
 }
 
 .page-header h1 {
@@ -107,8 +128,8 @@
   padding: 28px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgb(35 39 28 / 5%);
+  border-radius: 5px 16px;
+  box-shadow: 0 12px 32px rgb(82 44 24 / 8%), inset 0 0 0 3px rgb(208 154 75 / 8%);
 }
 
 .restaurant-card {
@@ -135,7 +156,7 @@
   padding: 6px 10px;
   color: var(--tag-text);
   background: var(--tag-background);
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
 }
@@ -144,6 +165,12 @@
   margin: 27px 0 8px;
   font-size: 25px;
   letter-spacing: -0.03em;
+}
+
+.restaurant-subtitle {
+  margin: -2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .details,
@@ -211,7 +238,7 @@
   color: var(--muted);
   background: var(--page-background);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 5px;
   cursor: pointer;
   font-size: 11px;
   transition: background 150ms ease, border-color 150ms ease;
@@ -381,7 +408,9 @@
 
 .menu-section h3 {
   margin: 0 0 12px;
+  padding-bottom: 9px;
   color: var(--text);
+  border-bottom: 1px solid var(--border);
   font-size: 17px;
 }
 
@@ -393,7 +422,7 @@
   padding: 14px;
   background: var(--page-background);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 5px;
   cursor: pointer;
 }
 
@@ -509,7 +538,7 @@
   color: var(--button-text);
   background: var(--accent);
   border: 1px solid var(--accent);
-  border-radius: 9px;
+  border-radius: 5px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 650;
@@ -610,6 +639,7 @@
 
   .page-header {
     margin-bottom: 24px;
+    padding-bottom: 18px;
   }
 
   .page-header h1 {

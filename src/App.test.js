@@ -69,13 +69,14 @@ test('выбранные блюда показываются на вкладке
   expect(screen.getByRole('heading', { name: 'Детям от 6 до 14 лет' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Подросткам от 14 до 18 лет' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Взрослым от 18 до 90+ лет' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Пицца «Маргарита»' }));
-  fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Тирамису' }));
-  expect(screen.getByText('€22.00')).toBeInTheDocument();
+  expect(screen.getAllByRole('checkbox')).toHaveLength(20);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Овощной суп-пюре' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Добавить: Утка по-пекински' }));
+  expect(screen.getByText('€34.00')).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Оплата' }));
-  expect(screen.getByText('Пицца «Маргарита»')).toBeInTheDocument();
-  expect(screen.getByText('Тирамису')).toBeInTheDocument();
+  expect(screen.getByText('Овощной суп-пюре')).toBeInTheDocument();
+  expect(screen.getByText('Утка по-пекински')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Подтвердить способ оплаты' })).toBeEnabled();
 
   fireEvent.click(screen.getByRole('button', { name: 'Наличные в ресторане' }));

@@ -7,7 +7,9 @@ const menuGroups = [
     title: 'Детям до 6 лет',
     items: [
       { id: 'vegetable-soup', name: 'Овощной суп-пюре', description: 'Нежный крем-суп из овощей', price: 6 },
-      { id: 'mini-meatballs', name: 'Фрикадельки с пюре', description: 'Куриные фрикадельки и картофельное пюре', price: 8 },
+      { id: 'rice-porridge', name: 'Рисовая каша', description: 'Мягкий рис и молоко', price: 5 },
+      { id: 'mini-meatballs', name: 'Куриные фрикадельки с рисом', description: 'Паровые фрикадельки и рис', price: 8 },
+      { id: 'soft-noodles', name: 'Мягкая лапша с овощами', description: 'Лапша с морковью и кабачком', price: 7 },
       { id: 'fruit-bowl', name: 'Фруктовая тарелка', description: 'Свежие сезонные фрукты', price: 5 },
     ],
   },
@@ -15,27 +17,33 @@ const menuGroups = [
     id: 'children',
     title: 'Детям от 6 до 14 лет',
     items: [
-      { id: 'mini-pizza', name: 'Мини-пицца', description: 'Томаты и моцарелла', price: 9 },
-      { id: 'cheese-pasta', name: 'Паста с сыром', description: 'Паста в нежном сырном соусе', price: 8 },
-      { id: 'chicken-bites', name: 'Куриные кусочки', description: 'Курица с картофельными дольками', price: 10 },
+      { id: 'jiaozi-chicken', name: 'Цзяоцзы с курицей', description: 'Китайские пельмени с курицей', price: 10 },
+      { id: 'chicken-noodles', name: 'Лапша с курицей', description: 'Лапша с курицей и овощами', price: 11 },
+      { id: 'sweet-sour-chicken', name: 'Курица в кисло-сладком соусе', description: 'Курица с рисом', price: 12 },
+      { id: 'bao-chicken', name: 'Баоцзы с курицей', description: 'Паровые булочки с куриной начинкой', price: 9 },
+      { id: 'spring-rolls', name: 'Весенние роллы', description: 'Хрустящие роллы с овощами', price: 8 },
     ],
   },
   {
     id: 'teenagers',
     title: 'Подросткам от 14 до 18 лет',
     items: [
-      { id: 'classic-burger', name: 'Бургер с картофелем', description: 'Котлета, овощи и картофельные дольки', price: 15 },
-      { id: 'carbonara', name: 'Паста «Карбонара»', description: 'Паста, сливочный соус, пармезан', price: 16 },
-      { id: 'caesar', name: 'Салат «Цезарь»', description: 'Курица, салат романо, соус', price: 12 },
+      { id: 'kung-pao', name: 'Курица кунг-пао с рисом', description: 'Курица, овощи и арахис', price: 15 },
+      { id: 'beef-noodles', name: 'Говядина с лапшой', description: 'Обжаренная говядина с овощами', price: 17 },
+      { id: 'shrimp-rice', name: 'Жареный рис с креветками', description: 'Рис, креветки и яйцо', price: 16 },
+      { id: 'jiaozi-beef', name: 'Цзяоцзы с говядиной', description: 'Китайские пельмени с говядиной', price: 14 },
+      { id: 'sichuan-noodles', name: 'Лапша по-сычуаньски', description: 'Острая лапша с овощами', price: 15 },
     ],
   },
   {
     id: 'adults',
     title: 'Взрослым от 18 до 90+ лет',
     items: [
-      { id: 'margherita', name: 'Пицца «Маргарита»', description: 'Томаты, моцарелла, базилик', price: 14 },
-      { id: 'seafood-pasta', name: 'Паста с морепродуктами', description: 'Паста, морепродукты, томатный соус', price: 19 },
-      { id: 'tiramisu', name: 'Тирамису', description: 'Кофе, маскарпоне, какао', price: 8 },
+      { id: 'peking-duck', name: 'Утка по-пекински', description: 'Утка с тонкими блинчиками и соусом', price: 28 },
+      { id: 'hoisin-beef', name: 'Говядина в соусе хойсин', description: 'Говядина с овощами и рисом', price: 21 },
+      { id: 'shrimp-dim-sum', name: 'Димсам с креветками', description: 'Паровые пельмени с креветками', price: 16 },
+      { id: 'mapo-tofu', name: 'Тофу мапо', description: 'Тофу в пряном соусе с рисом', price: 17 },
+      { id: 'jasmine-tea', name: 'Жасминовый чай', description: 'Ароматный китайский чай', price: 5 },
     ],
   },
 ];
@@ -106,7 +114,7 @@ function App() {
         <header className="page-header">
           <div className="header-top">
             <div>
-              <p className="eyebrow">Итальянский ресторан</p>
+              <p className="eyebrow">金龙餐厅 · Китайская кухня</p>
               <h1>{guestInfo ? 'Забронируйте столик' : 'Регистрация'}</h1>
               <p>
                 {guestInfo
@@ -212,7 +220,8 @@ function App() {
                   <span className="card-label">БРОНИРОВАНИЕ НА СЕГОДНЯ</span>
                   <span className="tag">Ресторан</span>
                 </div>
-                <h2>Итальянский сад</h2>
+                <h2>金龙餐厅</h2>
+                <p className="restaurant-subtitle">Китайский ресторан «Золотой дракон»</p>
                 <p className="details">
                   Сегодня, 19:00 <span>·</span> {guestCount} {getGuestLabel(guestCount)}
                 </p>
